@@ -1,0 +1,217 @@
+[gd_scene format=3 uid="uid://cdnobdwgx416l"]
+
+[ext_resource type="Script" uid="uid://cwknvwqxqh8ry" path="res://mundo/terreno.gd" id="1_vg8cm"]
+[ext_resource type="Script" uid="uid://b7u7owtfc38mx" path="res://mundo/decoracion.gd" id="2_fm6c5"]
+[ext_resource type="Script" uid="uid://cmrsohbcoebaw" path="res://mundo/agua.gd" id="3_5g6pe"]
+[ext_resource type="Script" uid="uid://f3um8oon0rtb" path="res://mundo/decoracion_extra.gd" id="4_7whn6"]
+[ext_resource type="Script" uid="uid://by7rsateupsnl" path="res://personaje/personaje.gd" id="4_oytet"]
+[ext_resource type="Script" uid="uid://dkpa8epe8eew0" path="res://personaje/camara.gd" id="4_q6syr"]
+[ext_resource type="Script" uid="uid://cc72fnkpmjs3h" path="res://mundo/iceberg.gd" id="5_ftjol"]
+[ext_resource type="Script" uid="uid://b32mlyphihady" path="res://mundo/rio.gd" id="9_y4dti"]
+[ext_resource type="Script" uid="uid://dst0b7rgs7op3" path="res://mundo/canal_lava.gd" id="10_6d7v1"]
+[ext_resource type="Script" uid="uid://bb6h22162k8py" path="res://mundo/escalera.gd" id="11_b8uwk"]
+[ext_resource type="Script" uid="uid://e6ewem8n2qbt" path="res://mundo/lava_crater.gd" id="12_nwl1k"]
+[ext_resource type="Script" uid="uid://cyuwishalr5ex" path="res://mundo/nieve.gd" id="13_bjmao"]
+[ext_resource type="Script" uid="uid://bns1hbh1avyiy" path="res://juego.gd" id="13_o2rla"]
+[ext_resource type="Script" uid="uid://j728pmu6vx0y" path="res://ui/hud.gd" id="15_l4vcb"]
+[ext_resource type="Script" uid="uid://b1qicwvmnvkmf" path="res://mundo/lejanias.gd" id="17_ihkm2"]
+[ext_resource type="Script" uid="uid://4ym20svcjfva" path="res://juego/enemigos.gd" id="18_wlniq"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_l4vcb"]
+
+[sub_resource type="Sky" id="Sky_4uop6"]
+sky_material = SubResource("ProceduralSkyMaterial_l4vcb")
+
+[sub_resource type="Environment" id="Environment_145u1"]
+background_mode = 2
+sky = SubResource("Sky_4uop6")
+ambient_light_source = 3
+glow_enabled = true
+glow_intensity = 1.09
+glow_bloom = 0.14
+adjustment_contrast = 1.06
+adjustment_saturation = 1.18
+
+[sub_resource type="GDScript" id="GDScript_nwl1k"]
+script/source = "extends CanvasLayer
+
+# static: se conserva al reiniciar la escena, así R no vuelve a mostrar el inicio.
+static var ya_jugo := false
+
+var _inicio: Control
+var _pausa: Control
+
+
+func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS     # sigue funcionando con el juego pausado
+	layer = 20
+	_inicio = _panel(\"ISLA HIELO Y FUEGO\",
+		\"Junta las 10 llaves antes de que se acabe el tiempo\\n\\nWASD o flechas: mover   Espacio: saltar (doble salto)\\nMouse o Q / E: girar la cámara   Esc o P: pausa   R: reiniciar\\nPisa dos veces a las tortugas para vencerlas\",
+		[[\"Jugar\", _jugar], [\"Salir\", _salir]])
+	_pausa = _panel(\"PAUSA\", \"\", [[\"Reanudar\", _reanudar], [\"Reiniciar\", _reiniciar], [\"Salir\", _salir]])
+	_inicio.visible = not ya_jugo
+	_pausa.visible = false
+	if not ya_jugo:
+		get_tree().paused = true
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+
+	# Derechos de autor, letra chica.
+	var derechos := Label.new()
+	derechos.text = \"© 2026 Tu Nombre · Proyecto final de Graficación\"
+	derechos.add_theme_font_size_override(\"font_size\", 13)
+	derechos.add_theme_color_override(\"font_color\", Color(0.75, 0.82, 0.95, 0.65))
+	derechos.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	derechos.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	derechos.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	derechos.offset_right = -14
+	derechos.offset_bottom = -10
+	_inicio.add_child(derechos)
+
+
+# Arma un panel con título, texto y botones: botones = [[\"texto\", función], ...]
+func _panel(titulo: String, texto: String, botones: Array) -> Control:
+	var raiz := Control.new()
+	raiz.set_anchors_preset(Control.PRESET_FULL_RECT)
+	add_child(raiz)
+	var fondo := ColorRect.new()
+	fondo.color = Color(0.05, 0.08, 0.14, 0.85)
+	fondo.set_anchors_preset(Control.PRESET_FULL_RECT)
+	raiz.add_child(fondo)
+	var centro := CenterContainer.new()
+	centro.set_anchors_preset(Control.PRESET_FULL_RECT)
+	raiz.add_child(centro)
+	var caja := VBoxContainer.new()
+	caja.add_theme_constant_override(\"separation\", 14)
+	centro.add_child(caja)
+
+	var t := Label.new()
+	t.text = titulo
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.add_theme_font_size_override(\"font_size\", 50)
+	t.add_theme_color_override(\"font_color\", Color(1.0, 0.8, 0.4))
+	caja.add_child(t)
+	if texto != \"\":
+		var sub := Label.new()
+		sub.text = texto
+		sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		sub.add_theme_font_size_override(\"font_size\", 18)
+		sub.add_theme_color_override(\"font_color\", Color(0.75, 0.88, 1.0))
+		caja.add_child(sub)
+	for b in botones:
+		var boton := Button.new()
+		boton.text = b[0]
+		boton.custom_minimum_size = Vector2(280, 54)
+		boton.add_theme_font_size_override(\"font_size\", 24)
+		boton.pressed.connect(b[1])
+		caja.add_child(boton)
+	return raiz
+
+
+func _input(evento: InputEvent) -> void:
+	if not (evento is InputEventKey and evento.pressed and not evento.echo):
+		return
+	if evento.keycode != KEY_ESCAPE and evento.keycode != KEY_P:
+		return
+	if _inicio.visible:
+		return
+	if _pausa.visible:
+		_reanudar()
+	elif get_node(\"../Juego\").estado == 0:      # no se pausa en ganaste / perdiste
+		get_tree().paused = true
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		_pausa.visible = true
+
+
+func _jugar() -> void:
+	ya_jugo = true
+	_inicio.visible = false
+	get_tree().paused = false
+
+
+func _reanudar() -> void:
+	_pausa.visible = false
+	get_tree().paused = false
+
+
+func _reiniciar() -> void:
+	get_tree().paused = false
+	get_tree().reload_current_scene()
+
+
+func _salir() -> void:
+	get_tree().quit()                           # en el navegador no cierra la pestaña
+"
+
+[node name="Principal" type="Node3D" unique_id=949263332]
+
+[node name="Mundo" type="Node3D" parent="." unique_id=103305810]
+
+[node name="Sol" type="DirectionalLight3D" parent="Mundo" unique_id=735843221]
+transform = Transform3D(0.49999997, 0.43301278, 0.75, 0, -0.8660254, 0.50000006, 0.86602545, -0.25, -0.43301266, 0, 0, 0)
+shadow_enabled = true
+
+[node name="Terreno" type="MeshInstance3D" parent="Mundo" unique_id=1445732388]
+script = ExtResource("1_vg8cm")
+
+[node name="LuzLava" type="OmniLight3D" parent="Mundo" unique_id=1970701317]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 20, 0)
+light_color = Color(1, 0.3529412, 0.078431375, 1)
+light_energy = 4.0
+shadow_enabled = true
+omni_range = 30.116
+
+[node name="Decoracion" type="Node3D" parent="Mundo" unique_id=563701537]
+script = ExtResource("2_fm6c5")
+
+[node name="Agua" type="MeshInstance3D" parent="Mundo" unique_id=94576089]
+script = ExtResource("3_5g6pe")
+
+[node name="Decoracion_extra" type="Node3D" parent="Mundo" unique_id=574196458]
+script = ExtResource("4_7whn6")
+
+[node name="Iceberg" type="Node3D" parent="Mundo" unique_id=691299725]
+script = ExtResource("5_ftjol")
+
+[node name="Rio" type="Node3D" parent="Mundo" unique_id=882896766]
+script = ExtResource("9_y4dti")
+
+[node name="Canal_lava" type="Node3D" parent="Mundo" unique_id=108460850]
+script = ExtResource("10_6d7v1")
+
+[node name="Escalera" type="Node3D" parent="Mundo" unique_id=2092510715]
+script = ExtResource("11_b8uwk")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Mundo" unique_id=302167859]
+environment = SubResource("Environment_145u1")
+
+[node name="Lava_crater" type="Node3D" parent="Mundo" unique_id=139203591]
+script = ExtResource("12_nwl1k")
+
+[node name="Nieve" type="Node3D" parent="Mundo" unique_id=640530214]
+script = ExtResource("13_bjmao")
+
+[node name="Lejanias" type="Node3D" parent="Mundo" unique_id=1785068205]
+script = ExtResource("17_ihkm2")
+
+[node name="Camara" type="Camera3D" parent="." unique_id=758200383]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 35, 60)
+script = ExtResource("4_q6syr")
+
+[node name="Personaje" type="Node3D" parent="." unique_id=1142793838]
+script = ExtResource("4_oytet")
+
+[node name="Juego" type="Node3D" parent="." unique_id=1365189538]
+script = ExtResource("13_o2rla")
+
+[node name="Control" type="Control" parent="." unique_id=1595730911]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("15_l4vcb")
+
+[node name="Enemigos" type="Node3D" parent="." unique_id=1432001029]
+script = ExtResource("18_wlniq")
+
+[node name="Menu" type="CanvasLayer" parent="." unique_id=137386687]
+script = SubResource("GDScript_nwl1k")

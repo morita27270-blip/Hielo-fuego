@@ -1,0 +1,94 @@
+[gd_scene format=3 uid="uid://cdnobdwgx416l"]
+
+[ext_resource type="Script" uid="uid://cwknvwqxqh8ry" path="res://mundo/terreno.gd" id="1_vg8cm"]
+[ext_resource type="Script" uid="uid://b7u7owtfc38mx" path="res://mundo/decoracion.gd" id="2_fm6c5"]
+[ext_resource type="Script" uid="uid://cmrsohbcoebaw" path="res://mundo/agua.gd" id="3_5g6pe"]
+[ext_resource type="Script" uid="uid://f3um8oon0rtb" path="res://mundo/decoracion_extra.gd" id="4_7whn6"]
+[ext_resource type="Script" uid="uid://by7rsateupsnl" path="res://personaje/personaje.gd" id="4_oytet"]
+[ext_resource type="Script" uid="uid://dkpa8epe8eew0" path="res://personaje/camara.gd" id="4_q6syr"]
+[ext_resource type="Script" uid="uid://cc72fnkpmjs3h" path="res://mundo/iceberg.gd" id="5_ftjol"]
+[ext_resource type="Script" uid="uid://c1dv28g4ke2c6" path="res://mundo/t_rex_congelado.gd" id="6_kq8la"]
+[ext_resource type="Script" uid="uid://dfqns0qkfq4ij" path="res://mundo/limite.gd" id="7_ajbnd"]
+[ext_resource type="Script" uid="uid://dlsuvk00d4eqf" path="res://mundo/barco.gd" id="8_g1hbb"]
+[ext_resource type="Script" uid="uid://b32mlyphihady" path="res://mundo/rio.gd" id="9_y4dti"]
+[ext_resource type="Script" uid="uid://dst0b7rgs7op3" path="res://mundo/canal_lava.gd" id="10_6d7v1"]
+[ext_resource type="Script" uid="uid://bb6h22162k8py" path="res://escenas/escalera.gd" id="11_b8uwk"]
+[ext_resource type="Script" uid="uid://bns1hbh1avyiy" path="res://juego.gd" id="13_o2rla"]
+[ext_resource type="Script" uid="uid://j728pmu6vx0y" path="res://ui/hud.gd" id="15_l4vcb"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_l4vcb"]
+
+[sub_resource type="Sky" id="Sky_4uop6"]
+sky_material = SubResource("ProceduralSkyMaterial_l4vcb")
+
+[sub_resource type="Environment" id="Environment_145u1"]
+background_mode = 2
+sky = SubResource("Sky_4uop6")
+
+[node name="Principal" type="Node3D" unique_id=949263332]
+
+[node name="Mundo" type="Node3D" parent="." unique_id=103305810]
+
+[node name="Sol" type="DirectionalLight3D" parent="Mundo" unique_id=735843221]
+transform = Transform3D(0.8660254, 0.38302222, -0.32139382, 0, 0.64278764, 0.76604444, 0.5, -0.66341394, 0.5566704, 0, 0, 0)
+shadow_enabled = true
+
+[node name="Terreno" type="MeshInstance3D" parent="Mundo" unique_id=1445732388]
+script = ExtResource("1_vg8cm")
+
+[node name="LuzLava" type="OmniLight3D" parent="Mundo" unique_id=1970701317]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 30, 20, 0)
+light_color = Color(1, 0.3529412, 0.078431375, 1)
+light_energy = 4.0
+shadow_enabled = true
+omni_range = 62.996
+
+[node name="Decoracion" type="Node3D" parent="Mundo" unique_id=563701537]
+script = ExtResource("2_fm6c5")
+
+[node name="Agua" type="MeshInstance3D" parent="Mundo" unique_id=94576089]
+script = ExtResource("3_5g6pe")
+
+[node name="Decoracion_extra" type="Node3D" parent="Mundo" unique_id=574196458]
+script = ExtResource("4_7whn6")
+
+[node name="Iceberg" type="Node3D" parent="Mundo" unique_id=691299725]
+script = ExtResource("5_ftjol")
+
+[node name="T-rex_Congelado" type="Node3D" parent="Mundo" unique_id=975789858]
+script = ExtResource("6_kq8la")
+
+[node name="Limite" type="Node3D" parent="Mundo" unique_id=273652349]
+script = ExtResource("7_ajbnd")
+
+[node name="Barco" type="Node3D" parent="Mundo" unique_id=897882479]
+script = ExtResource("8_g1hbb")
+
+[node name="Rio" type="Node3D" parent="Mundo" unique_id=882896766]
+script = ExtResource("9_y4dti")
+
+[node name="Canal_lava" type="Node3D" parent="Mundo" unique_id=108460850]
+script = ExtResource("10_6d7v1")
+
+[node name="Escalera" type="Node3D" parent="Mundo" unique_id=2092510715]
+script = ExtResource("11_b8uwk")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="Mundo" unique_id=302167859]
+environment = SubResource("Environment_145u1")
+
+[node name="Camara" type="Camera3D" parent="." unique_id=758200383]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 35, 60)
+script = ExtResource("4_q6syr")
+
+[node name="Personaje" type="Node3D" parent="." unique_id=1142793838]
+script = ExtResource("4_oytet")
+
+[node name="Juego" type="Node3D" parent="." unique_id=1365189538]
+script = ExtResource("13_o2rla")
+
+[node name="Control" type="Control" parent="." unique_id=1595730911]
+layout_mode = 3
+anchors_preset = 0
+offset_right = 40.0
+offset_bottom = 40.0
+script = ExtResource("15_l4vcb")
